@@ -22,6 +22,9 @@ else build_args || exit 1; case "$FW" in
   flutter)
     . "$ROOT/scripts/build/flutter_sdk.sh"; flutter_sdk || fail
     q flutter pub get || fail
+    # Impeller crashes the GPU-less emulator (SwiftShader): render with Skia in the test APK
+    M=android/app/src/main/AndroidManifest.xml
+    [ -f "$M" ] && [ -z "${FLUTTER_KEEP_IMPELLER:-}" ] && { python3 "$ROOT/scripts/build/flutter_no_impeller.py" "$M" || fail; }
     # Debug, like the iOS Simulator build: no signing key needed, a faster build,
     # and Flutter draws its overflow warnings on screen, where the agents see them
     q flutter build apk --debug --target-platform android-x64 ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} || fail
